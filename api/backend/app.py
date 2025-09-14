@@ -12,15 +12,15 @@ import logging
 from contextlib import contextmanager
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, render_template
 app = Flask(__name__)
 
-@app.route("/", methods=['GET'])
+@app.route("/")
 def home():
-    return "<h1>FLASK APP<h1>"
+    return render_template('flask app')
 
 if __name__=="__main__":
-    app.run()
+    app.run(host='0.0.0.0', debug=True)
 
 
 
