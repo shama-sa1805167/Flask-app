@@ -1,0 +1,720 @@
+{% extends "base.html" %}
+
+{% block title %}يقين - محرك البحث الإسلامي{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Home Page Specific Styles */
+    .hero-section {
+        text-align: center;
+        padding: 3rem 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(236,240,241,0.8) 100%);
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        box-shadow: var(--card-shadow);
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: var(--secondary-color);
+        margin-bottom: 2rem;
+        font-weight: 500;
+    }
+
+    .search-section {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 0;
+    }
+
+    .enhanced-search-container {
+        position: relative;
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .enhanced-search-input {
+        flex: 1;
+        padding: 1rem 1.5rem;
+        border: 3px solid var(--primary-color);
+        border-radius: 50px;
+        font-size: 1.1rem;
+            font-family: 'Cairo', Arial, sans-serif;
+        background: white;
+        box-shadow: 0 4px 15px rgba(44, 90, 160, 0.1);
+        transition: var(--transition);
+    }
+
+    .enhanced-search-input:focus {
+        outline: none;
+        box-shadow: 0 6px 25px rgba(44, 90, 160, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .enhanced-search-btn {
+        padding: 1rem 2rem;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .enhanced-search-btn:hover {
+        background: #1e3d72;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(44, 90, 160, 0.3);
+    }
+
+    .search-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 80px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+        border: 2px solid var(--light-color);
+        z-index: 100;
+        max-height: 300px;
+        overflow-y: auto;
+        display: none;
+    }
+
+    .suggestion-item {
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        transition: var(--transition);
+        border-bottom: 1px solid var(--light-color);
+    }
+
+    .suggestion-item:hover {
+        background: var(--light-color);
+        color: var(--primary-color);
+    }
+
+    .search-stats {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: var(--card-shadow);
+        border: 2px solid var(--light-color);
+        transition: var(--transition);
+        min-width: 150px;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--primary-color);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: var(--dark-color);
+        font-weight: 500;
+    }
+
+    /* Results Section */
+    .results-section {
+        margin-top: 2rem;
+    }
+
+    .result-item {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--card-shadow);
+        border-right: 5px solid var(--primary-color);
+        transition: var(--transition);
+    }
+
+    .result-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .result-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+
+    .result-score {
+        background: var(--success-color);
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .result-content {
+        color: var(--dark-color);
+        line-height: 1.7;
+        margin-bottom: 1rem;
+    }
+
+    .result-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--light-color);
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .result-source {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .result-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        padding: 0.4rem 0.8rem;
+        border: none;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .btn-favorite {
+        background: var(--warning-color);
+        color: white;
+    }
+
+    .btn-expand {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+    /* Quick Stats Cards */
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .quick-stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: var(--card-shadow);
+        transition: var(--transition);
+        border-top: 4px solid var(--primary-color);
+    }
+
+    .quick-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    .trending-questions {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+    }
+
+    .trending-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .trending-list {
+        list-style: none;
+    }
+
+    .trending-item {
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        background: var(--light-color);
+        border-radius: 10px;
+        transition: var(--transition);
+        border-right: 3px solid transparent;
+    }
+
+    .trending-item:hover {
+        background: #d5dbdb;
+        border-right-color: var(--primary-color);
+        transform: translateX(-5px);
+    }
+
+    .trending-link {
+        color: var(--dark-color);
+        text-decoration: none;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .history-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        margin-top: 2rem;
+    }
+
+    .history-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .history-list {
+        list-style: none;
+    }
+
+    .history-item {
+        padding: 0.8rem 1rem;
+        margin-bottom: 0.5rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: var(--transition);
+    }
+
+    .history-item:hover {
+        background: var(--light-color);
+        transform: translateX(-3px);
+    }
+
+    .history-query {
+        font-weight: 500;
+        color: var(--dark-color);
+        cursor: pointer;
+    }
+
+    .history-meta {
+        font-size: 0.8rem;
+        color: #666;
+        display: flex;
+        gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .enhanced-search-container {
+            flex-direction: column;
+        }
+        
+        .search-stats {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .result-header {
+            flex-direction: column;
+            gap: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <h1 class="hero-title">يقين</h1>
+    <p class="hero-subtitle">محرك البحث الإسلامي للأسئلة والأجوبة</p>
+    
+    <div class="search-section">
+        <div class="enhanced-search-container">
+            <input 
+                type="text" 
+                id="search-input" 
+                class="enhanced-search-input"
+                placeholder="اكتب سؤالاً واحصل على إجابة موثوقة..."
+            >
+            <button id="search-button" class="enhanced-search-btn">
+                <i class="fas fa-search"></i>
+                بحث
+            </button>
+            <div id="search-suggestions" class="search-suggestions"></div>
+        </div>
+        
+        <!-- Search Statistics -->
+        <div class="search-stats">
+            <div class="stat-card">
+                <div class="stat-number" id="total-questions">1,247</div>
+                <div class="stat-label">سؤال وجواب</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-users">523</div>
+                <div class="stat-label">مستخدم</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-searches">8,391</div>
+                <div class="stat-label">عملية بحث</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Section -->
+<div id="answer-container" class="results-section">
+    <!-- Search results will appear here -->
+</div>
+
+<!-- Quick Stats & Trending Questions -->
+<div class="quick-stats">
+    <!-- Trending Questions Card -->
+    <div class="trending-questions">
+        <h3 class="trending-title">
+            <i class="fas fa-fire"></i>
+            أكثر الأسئلة شيوعاً
+        </h3>
+        <ul class="trending-list" id="trending-questions">
+            <li class="trending-item">
+                <a href="{{ url_for('trend_questions_page') }}?q=1" class="trending-link">
+                    <i class="fas fa-question-circle"></i>
+                    لماذا خلق الله الشر والمعاناة؟
+                </a>
+            </li>
+            <li class="trending-item">
+                <a href="{{ url_for('trend_questions_page') }}?q=2" class="trending-link">
+                    <i class="fas fa-question-circle"></i>
+                    لماذا يعاقب الله الكافرين بالنار؟
+                </a>
+            </li>
+            <li class="trending-item">
+                <a href="{{ url_for('trend_questions_page') }}?q=3" class="trending-link">
+                    <i class="fas fa-question-circle"></i>
+                    لماذا لا نرى الله؟
+                </a>
+            </li>
+            <li class="trending-item">
+                <a href="{{ url_for('trend_questions_page') }}?q=4" class="trending-link">
+                    <i class="fas fa-question-circle"></i>
+                    ما هي أركان الإسلام؟
+                </a>
+            </li>
+            <li class="trending-item">
+                <a href="{{ url_for('trend_questions_page') }}?q=5" class="trending-link">
+                    <i class="fas fa-question-circle"></i>
+                    كيفية أداء الصلاة؟
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Search History Card -->
+    <div class="history-section" id="history-section" style="display: none;">
+        <h3 class="history-title">
+            <i class="fas fa-history"></i>
+            تاريخ البحث
+        </h3>
+        <ul id="history-container" class="history-list">
+            <!-- Search history will appear here -->
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/TrendQ.js') }}"></script>
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+<script src="{{ url_for('static', filename='js/answerSearch.js') }}"></script>
+
+<script>
+// Enhanced home page functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search-input');
+    const searchButton = document.getElementById('search-button');
+    const answerContainer = document.getElementById('answer-container');
+    const historySection = document.getElementById('history-section');
+    
+    // Load user statistics
+    loadUserStats();
+    
+    // Load search history for logged-in users
+    loadSearchHistory();
+    
+    // Enhanced search functionality
+    searchButton.addEventListener('click', performSearch);
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            performSearch();
+        }
+    });
+    
+    // Auto-suggestions
+    let suggestionTimeout;
+    searchInput.addEventListener('input', function(e) {
+        clearTimeout(suggestionTimeout);
+        suggestionTimeout = setTimeout(() => {
+            showSuggestions(e.target.value);
+        }, 300);
+    });
+    
+    function performSearch() {
+        const query = searchInput.value.trim();
+        if (!query) {
+            showAlert('يرجى إدخال سؤال للبحث', 'warning');
+            return;
+        }
+        
+        // Show loading
+        answerContainer.innerHTML = '<div class="text-center"><div class="spinner"></div><p>جاري البحث...</p></div>';
+        
+        fetch(`/search?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                displayEnhancedResults(data, query);
+                loadSearchHistory(); // Refresh history
+            })
+            .catch(error => {
+                console.error('Search error:', error);
+                answerContainer.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> حدث خطأ أثناء البحث</div>';
+            });
+    }
+    
+    function displayEnhancedResults(data, query) {
+        if (!data || data.length === 0) {
+            answerContainer.innerHTML = `
+                <div class="card text-center">
+                    <div class="card-icon"><i class="fas fa-search"></i></div>
+                    <h3>لا توجد نتائج</h3>
+                    <p>لم يتم العثور على نتائج للبحث عن "${query}"</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('search-input').focus()">
+                        <i class="fas fa-redo"></i> جرب بحث آخر
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = `<div class="results-header" style="margin-bottom: 1.5rem;">
+            <h2 style="color: var(--primary-color); margin-bottom: 0.5rem;">
+                <i class="fas fa-search-plus"></i> نتائج البحث عن "${query}"
+            </h2>
+            <p style="color: #666;">تم العثور على ${data.length} نتيجة</p>
+        </div>`;
+        
+        data.forEach((item, index) => {
+            const mainQuestion = item['main question'] || 'لا يوجد عنوان';
+            const answerSummary = item['answer summary'] || '';
+            const answerDetailed = item['answer detailed'] || 'لا توجد إجابة';
+            const source = item['source'] || 'مصدر غير معروف';
+            const score = item['score'] ? item['score'].toFixed(1) : 'N/A';
+            const url = item['URL'] || '#';
+            
+            // Truncate long content
+            const shortAnswer = answerDetailed.length > 200 ? 
+                answerDetailed.substring(0, 200) + '...' : answerDetailed;
+            
+            html += `
+                <div class="result-item" id="result-${index}">
+                    <div class="result-header">
+                        <div>
+                            <h3 class="result-title">${mainQuestion}</h3>
+                            ${answerSummary ? `<p style="color: var(--secondary-color); font-weight: 500; margin: 0.5rem 0;">${answerSummary}</p>` : ''}
+                        </div>
+                        <div class="result-score">النقاط: ${score}</div>
+                    </div>
+                    
+                    <div class="result-content">
+                        <div class="answer-preview">${shortAnswer}</div>
+                        <div class="full-answer" id="full-answer-${index}" style="display: none; margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                            <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">الإجابة الكاملة:</h4>
+                            ${answerDetailed}
+                        </div>
+                    </div>
+                    
+                    <div class="result-meta">
+                        <div class="result-source">
+                            <i class="fas fa-external-link-alt"></i>
+                            <span>المصدر: ${source}</span>
+                        </div>
+                        <div class="result-actions">
+                            <button class="action-btn btn-favorite" onclick="addToFavorites('${mainQuestion.replace(/'/g, "\\'").replace(/"/g, '\\"')}', '${answerDetailed.replace(/'/g, "\\'").replace(/"/g, '\\"')}', '${source}', '${url}')">
+                                <i class="fas fa-heart"></i> حفظ
+                            </button>
+                            <button class="action-btn btn-expand" onclick="toggleFullAnswer(${index})">
+                                <i class="fas fa-expand"></i> <span id="toggle-text-${index}">المزيد</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        answerContainer.innerHTML = html;
+    }
+    
+    function loadUserStats() {
+        // Update statistics from server
+        fetch('/user-stats')
+            .then(response => response.json())
+            .then(data => {
+                if (data.total_users) {
+                    document.getElementById('total-users').textContent = data.total_users;
+                }
+            })
+            .catch(() => {
+                // Use default values if user is not logged in
+            });
+    }
+    
+    function loadSearchHistory() {
+        fetch('/api/search-history')
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    displaySearchHistory(data);
+                    historySection.style.display = 'block';
+                }
+            })
+            .catch(() => {
+                // User not logged in or no history
+                historySection.style.display = 'none';
+            });
+    }
+    
+    function displaySearchHistory(history) {
+        const historyContainer = document.getElementById('history-container');
+        let html = '';
+        
+        history.slice(0, 5).forEach(item => {
+            html += `
+                <li class="history-item">
+                    <span class="history-query" onclick="searchFromHistory('${item.query}')">
+                        <i class="fas fa-clock"></i> ${item.query}
+                    </span>
+                    <div class="history-meta">
+                        <span><i class="fas fa-list"></i> ${item.results_count} نتيجة</span>
+                        <span><i class="fas fa-tag"></i> ${item.search_type}</span>
+                    </div>
+                </li>
+            `;
+        });
+        
+        historyContainer.innerHTML = html;
+    }
+    
+    window.searchFromHistory = function(query) {
+        document.getElementById('search-input').value = query;
+        performSearch();
+    };
+    
+    window.toggleFullAnswer = function(index) {
+        const fullAnswer = document.getElementById(`full-answer-${index}`);
+        const toggleText = document.getElementById(`toggle-text-${index}`);
+        
+        if (fullAnswer.style.display === 'none') {
+            fullAnswer.style.display = 'block';
+            toggleText.textContent = 'أقل';
+        } else {
+            fullAnswer.style.display = 'none';
+            toggleText.textContent = 'المزيد';
+        }
+    };
+    
+    window.addToFavorites = function(question, answer, source, url) {
+        fetch('/api/favorites', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                question: question,
+                answer: answer,
+                source: source,
+                url: url
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                showAlert('تم إضافة السؤال إلى المفضلة بنجاح', 'success');
+            } else {
+                showAlert(data.error || 'فشل في إضافة السؤال إلى المفضلة', 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Add to favorites error:', error);
+            showAlert('يجب تسجيل الدخول لحفظ المفضلة', 'warning');
+        });
+    };
+    
+    function showSuggestions(query) {
+        // This would integrate with the enhanced search engine
+        // For now, we'll hide suggestions if query is empty
+        const suggestions = document.getElementById('search-suggestions');
+        if (!query || query.length < 2) {
+            suggestions.style.display = 'none';
+            return;
+        }
+        
+        // Here you could fetch suggestions from the server
+        // suggestions.style.display = 'block';
+    }
+});
+</script>
+{% endblock %}

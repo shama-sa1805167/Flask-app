@@ -1,0 +1,671 @@
+{% extends "base.html" %}
+
+{% block title %}الملف الشخصي - يقين{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        border-top: 5px solid var(--primary-color);
+    }
+
+    .profile-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 2.5rem;
+    }
+
+    .profile-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .profile-subtitle {
+        font-size: 1.2rem;
+        color: #666;
+        font-weight: 400;
+    }
+
+    .profile-main {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        text-align: center;
+        border-right: 5px solid var(--primary-color);
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 3rem;
+        font-weight: 600;
+        border: 4px solid white;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .user-name {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .user-email {
+        color: #666;
+        font-size: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .user-info {
+        display: grid;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        text-align: right;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .info-label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .info-value {
+        color: var(--dark-color);
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        border-right: 5px solid var(--secondary-color);
+    }
+
+    .stats-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--light-color);
+        border-radius: 10px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .activity-section {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+    }
+
+    .activity-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .activity-list {
+        list-style: none;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        background: #f8f9fa;
+        transition: var(--transition);
+    }
+
+    .activity-item:hover {
+        background: var(--light-color);
+        transform: translateX(-3px);
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-text {
+        color: var(--dark-color);
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+    }
+
+    .activity-time {
+        color: #666;
+        font-size: 0.8rem;
+    }
+
+    .actions-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        text-align: center;
+        transition: var(--transition);
+        border-top: 4px solid var(--primary-color);
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .action-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+    }
+
+    .action-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .action-desc {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: var(--primary-color);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 500;
+        transition: var(--transition);
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .action-button:hover {
+        background: var(--secondary-color);
+        transform: translateY(-2px);
+    }
+
+    .logout-section {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .logout-btn {
+        background: var(--danger-color);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 25px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        font-family: inherit;
+    }
+
+    .logout-btn:hover {
+        background: #c0392b;
+        transform: translateY(-2px);
+    }
+
+    .auth-required {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    @media (max-width: 768px) {
+        .profile-main {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .actions-section {
+            grid-template-columns: 1fr;
+        }
+        
+        .profile-title {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-icon">
+            <i class="fas fa-user-circle"></i>
+        </div>
+        <h1 class="profile-title">الملف الشخصي</h1>
+        <p class="profile-subtitle">معلوماتك وإحصائياتك في يقين</p>
+    </div>
+
+    <!-- Authentication Required -->
+    <div id="auth-required" class="auth-required" style="display: none;">
+        <div style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h2>يجب تسجيل الدخول</h2>
+        <p style="margin: 1rem 0 2rem;">لعرض ملفك الشخصي، يجب عليك تسجيل الدخول أولاً</p>
+        <a href="{{ url_for('login_page') }}" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+        </a>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="loading-state">
+        <div class="spinner"></div>
+        <p>جاري تحميل بيانات الملف الشخصي...</p>
+    </div>
+
+    <!-- Main Profile Content -->
+    <div id="profile-content" style="display: none;">
+        <div class="profile-main">
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-avatar" id="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-name" id="user-name">اسم المستخدم</div>
+                <div class="user-email" id="user-email">example@email.com</div>
+                
+                <div class="user-info">
+                    <div class="info-item">
+                        <span class="info-label">تاريخ الانضمام:</span>
+                        <span class="info-value" id="join-date">غير محدد</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">آخر دخول:</span>
+                        <span class="info-value" id="last-login">غير محدد</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">حالة الحساب:</span>
+                        <span class="info-value" style="color: var(--success-color);">فعال</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-grid">
+                <div class="stats-title">
+                    <i class="fas fa-chart-bar"></i>
+                    إحصائيات حسابك
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-number" id="searches-count">0</div>
+                        <div class="stat-label">عملية بحث</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="favorites-count">0</div>
+                        <div class="stat-label">مفضلة</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="days-since-join">0</div>
+                        <div class="stat-label">يوم معنا</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-section">
+            <div class="activity-title">
+                <i class="fas fa-history"></i>
+                آخر الأنشطة
+            </div>
+            <ul class="activity-list" id="activity-list">
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">لا توجد أنشطة حديثة</div>
+                        <div class="activity-time">ابدأ باستخدام يقين لعرض أنشطتك</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="actions-section">
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <div class="action-title">تعديل الملف</div>
+                <div class="action-desc">تغيير معلوماتك الشخصية</div>
+                <a href="{{ url_for('edit_profile_page') }}" class="action-button">
+                    تعديل الآن
+                </a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <div class="action-title">تغيير كلمة المرور</div>
+                <div class="action-desc">حماية حسابك بكلمة مرور قوية</div>
+                <a href="{{ url_for('change_password_page') }}" class="action-button">
+                    تغيير الآن
+                </a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="action-title">مفضلتي</div>
+                <div class="action-desc">عرض وإدارة أسئلتك المحفوظة</div>
+                <a href="{{ url_for('favorite_page') }}" class="action-button">
+                    عرض الآن
+                </a>
+            </div>
+        </div>
+
+        <!-- Logout Section -->
+        <div class="logout-section">
+            <h3 style="color: var(--danger-color); margin-bottom: 1rem;">تسجيل الخروج</h3>
+            <p style="color: #666; margin-bottom: 1.5rem;">إنهاء جلستك الحالية في يقين</p>
+            <button class="logout-btn" onclick="handleLogout()">
+                <i class="fas fa-sign-out-alt"></i>
+                تسجيل الخروج
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const authRequired = document.getElementById('auth-required');
+    const loadingState = document.getElementById('loading-state');
+    const profileContent = document.getElementById('profile-content');
+    const activityList = document.getElementById('activity-list');
+    
+    // Check authentication and load profile
+    checkAuthAndLoadProfile();
+    
+    function checkAuthAndLoadProfile() {
+        fetch('/session-check')
+            .then(response => response.json())
+            .then(data => {
+                if (data.authenticated) {
+                    loadProfileData(data.user);
+                } else {
+                    showAuthRequired();
+                }
+            })
+            .catch(() => {
+                showAuthRequired();
+            });
+    }
+    
+    function showAuthRequired() {
+        loadingState.style.display = 'none';
+        authRequired.style.display = 'block';
+    }
+    
+    function loadProfileData(user) {
+        // Set user basic info
+        document.getElementById('user-name').textContent = user.username;
+        document.getElementById('user-email').textContent = user.email;
+        
+        // Set avatar initial
+        const avatar = document.getElementById('user-avatar');
+        avatar.textContent = user.username.charAt(0).toUpperCase();
+        
+        // Format join date
+        if (user.login_time) {
+            const loginDate = new Date(user.login_time);
+            document.getElementById('last-login').textContent = loginDate.toLocaleDateString('ar-SA', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        loadingState.style.display = 'none';
+        profileContent.style.display = 'block';
+        
+        // Load user statistics
+        loadUserStats();
+        
+        // Load recent activity
+        loadRecentActivity();
+    }
+    
+    function loadUserStats() {
+        fetch('/user-stats')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('searches-count').textContent = data.searches_count || 0;
+                document.getElementById('favorites-count').textContent = data.favorites_count || 0;
+                
+                // Calculate days since join
+                if (data.account_created) {
+                    const joinDate = new Date(data.account_created);
+                    const now = new Date();
+                    const daysDiff = Math.floor((now - joinDate) / (1000 * 60 * 60 * 24));
+                    document.getElementById('days-since-join').textContent = daysDiff;
+                    
+                    document.getElementById('join-date').textContent = joinDate.toLocaleDateString('ar-SA', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading user stats:', error);
+            });
+    }
+    
+    function loadRecentActivity() {
+        // Load search history for activity
+        fetch('/api/search-history')
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    displayActivity(data.slice(0, 5)); // Show last 5 activities
+                }
+            })
+            .catch(() => {
+                // Keep default empty activity message
+            });
+    }
+    
+    function displayActivity(activities) {
+        let html = '';
+        
+        activities.forEach(activity => {
+            const date = new Date(activity.timestamp);
+            const timeAgo = getTimeAgo(date);
+            
+            html += `
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">بحث عن "${activity.query}"</div>
+                        <div class="activity-time">وجد ${activity.results_count} نتيجة • ${timeAgo}</div>
+                    </div>
+                </li>
+            `;
+        });
+        
+        activityList.innerHTML = html;
+    }
+    
+    function getTimeAgo(date) {
+        const now = new Date();
+        const diff = now - date;
+        const minutes = Math.floor(diff / 60000);
+        const hours = Math.floor(diff / 3600000);
+        const days = Math.floor(diff / 86400000);
+        
+        if (minutes < 60) {
+            return `منذ ${minutes} دقيقة`;
+        } else if (hours < 24) {
+            return `منذ ${hours} ساعة`;
+        } else {
+            return `منذ ${days} يوم`;
+        }
+    }
+    
+    // Global logout function
+    window.handleLogout = function() {
+        if (confirm('هل أنت متأكد من رغبتك في تسجيل الخروج؟')) {
+            fetch('/logout', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        showAlert('تم تسجيل الخروج بنجاح', 'success');
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 1500);
+                    }
+                })
+                .catch(error => {
+                    console.error('Logout error:', error);
+                    showAlert('حدث خطأ أثناء تسجيل الخروج', 'danger');
+                });
+        }
+    };
+});
+</script>
+{% endblock %}

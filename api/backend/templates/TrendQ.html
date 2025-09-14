@@ -1,0 +1,723 @@
+{% extends "base.html" %}
+
+{% block title %}الأسئلة الشائعة - يقين{% endblock %}
+
+{% block extra_css %}
+<style>
+    .trending-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .trending-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        border-top: 5px solid var(--primary-color);
+    }
+
+    .trending-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 2.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .trending-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .trending-subtitle {
+        font-size: 1.2rem;
+        color: #666;
+        font-weight: 400;
+    }
+
+    .questions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .question-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        transition: var(--transition);
+        border-right: 5px solid var(--primary-color);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .question-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .question-card:hover::before {
+        left: 100%;
+    }
+
+    .question-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        border-right-color: var(--accent-color);
+    }
+
+    .question-number {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        width: 40px;
+        height: 40px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .question-text {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 1rem;
+        line-height: 1.5;
+        margin-right: 3rem;
+    }
+
+    .question-preview {
+        color: #666;
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .question-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--light-color);
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .question-category {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .category-badge {
+        background: var(--light-color);
+        color: var(--primary-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .view-count {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-weight: 500;
+    }
+
+    .answer-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: var(--transition);
+        padding: 2rem;
+    }
+
+    .answer-modal.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        max-width: 800px;
+        width: 100%;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        transform: scale(0.8);
+        transition: var(--transition);
+    }
+
+    .answer-modal.show .modal-content {
+        transform: scale(1);
+    }
+
+    .modal-header {
+        padding: 2rem 2rem 1rem;
+        border-bottom: 2px solid var(--light-color);
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 1.5rem;
+        left: 1.5rem;
+        background: var(--danger-color);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: var(--transition);
+    }
+
+    .modal-close:hover {
+        transform: scale(1.1);
+        background: #c0392b;
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .answer-content {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: var(--dark-color);
+        margin-bottom: 2rem;
+        text-align: justify;
+    }
+    
+    /* Formatted answer styles */
+    .answer-content h4 {
+        color: var(--primary-color);
+        margin: 1.5rem 0 0.8rem 0;
+        font-size: 1.2rem;
+        border-bottom: 2px solid var(--light-color);
+        padding-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .answer-content p {
+        margin: 1rem 0;
+        line-height: 1.8;
+        text-align: justify;
+    }
+    
+    .answer-content strong {
+        color: var(--primary-color);
+        font-weight: 700;
+    }
+    
+    .answer-content .highlight-verse {
+        background: var(--light-color);
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+        color: var(--primary-color);
+        font-style: italic;
+        border-right: 3px solid var(--accent-color);
+        margin: 0.2rem 0;
+        display: inline-block;
+    }
+    
+    .answer-content .numbered-item {
+        margin: 1rem 0;
+        padding: 0.8rem 1rem;
+        background: rgba(27, 94, 32, 0.05);
+        border-radius: 8px;
+        border-right: 4px solid var(--accent-color);
+    }
+    
+    .answer-content .numbered-item .item-number {
+        color: var(--accent-color);
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-left: 0.5rem;
+    }
+    
+    .answer-content .bullet-point {
+        margin: 0.6rem 0;
+        padding-right: 1.5rem;
+        position: relative;
+    }
+    
+    .answer-content .bullet-point::before {
+        content: '•';
+        color: var(--primary-color);
+        font-weight: 700;
+        position: absolute;
+        right: 0;
+    }
+    
+    .answer-content .section-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+        margin: 1.5rem 0 1rem 0;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .answer-source {
+        background: var(--light-color);
+        padding: 1rem;
+        border-radius: 10px;
+        border-right: 4px solid var(--primary-color);
+    }
+
+    .source-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .source-link {
+        color: var(--secondary-color);
+        text-decoration: none;
+    }
+
+    .source-link:hover {
+        text-decoration: underline;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        padding: 0 2rem 2rem;
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    .error-state {
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .error-icon {
+        font-size: 3rem;
+        color: var(--danger-color);
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .questions-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .trending-title {
+            font-size: 2rem;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            margin-right: 2rem;
+        }
+        
+        .answer-modal {
+            padding: 1rem;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="trending-container">
+    <div class="trending-header">
+        <div class="trending-icon">
+            <i class="fas fa-fire"></i>
+        </div>
+        <h1 class="trending-title">الأسئلة الشائعة</h1>
+        <p class="trending-subtitle">أكثر الأسئلة الإسلامية بحثاً وأهمية في مجتمع يقين</p>
+    </div>
+
+    <div id="questions-container">
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>جاري تحميل الأسئلة الشائعة...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Answer Modal -->
+<div id="answer-modal" class="answer-modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal()">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-header">
+            <h2 class="modal-title" id="modal-question"></h2>
+        </div>
+        <div class="modal-body">
+            <div class="answer-content" id="modal-answer"></div>
+            <div class="answer-source" id="modal-source-container">
+                <span class="source-label">المصدر:</span>
+                <span id="modal-source"></span>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="addCurrentToFavorites()">
+                <i class="fas fa-heart"></i>
+                إضافة للمفضلة
+            </button>
+            <button class="btn btn-secondary" onclick="shareAnswer()">
+                <i class="fas fa-share"></i>
+                مشاركة
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const questionsContainer = document.getElementById('questions-container');
+    const modal = document.getElementById('answer-modal');
+    let currentQuestion = null;
+    
+    // Trending questions data
+    const trendingQuestions = [
+        {
+            id: 1,
+            question: 'لماذا خلق الله الشر والمعاناة؟',
+            preview: 'هذا سؤال عميق في الفلسفة الإسلامية يتعلق بحكمة الله في الخلق والابتلاء...',
+            category: 'العقيدة',
+            views: 2847
+        },
+        {
+            id: 2,
+            question: 'لماذا يعاقب الله الكافرين بالنار؟',
+            preview: 'العدالة الإلهية تقتضي المحاسبة والجزاء العادل لكل عمل...',
+            category: 'العقيدة',
+            views: 2156
+        },
+        {
+            id: 3,
+            question: 'لماذا لا نرى الله؟',
+            preview: 'الله تعالى غيب، ورؤيته في الدنيا مستحيلة لحكم عظيمة...',
+            category: 'العقيدة',
+            views: 1934
+        },
+        {
+            id: 4,
+            question: 'ما هي أركان الإسلام؟',
+            preview: 'أركان الإسلام خمسة أساسية يقوم عليها دين الإسلام...',
+            category: 'أركان الإسلام',
+            views: 3421
+        },
+        {
+            id: 5,
+            question: 'كيفية أداء الصلاة؟',
+            preview: 'الصلاة عماد الدين وثاني أركان الإسلام، وهي صلة بين العبد وربه...',
+            category: 'العبادات',
+            views: 2789
+        },
+        {
+            id: 6,
+            question: 'ما حكم الزكاة ومقدارها؟',
+            preview: 'الزكاة ثالث أركان الإسلام وهي حق معلوم في المال للفقراء والمحتاجين...',
+            category: 'الزكاة',
+            views: 1876
+        },
+        {
+            id: 7,
+            question: 'شروط وأحكام الحج؟',
+            preview: 'الحج خامس أركان الإسلام وهو فريضة على كل مسلم استطاع إليه سبيلاً...',
+            category: 'الحج',
+            views: 1543
+        },
+        {
+            id: 8,
+            question: 'أحكام الصيام في رمضان؟',
+            preview: 'صيام رمضان رابع أركان الإسلام وهو امتناع عن المفطرات من الفجر حتى المغرب...',
+            category: 'الصيام',
+            views: 2234
+        }
+    ];
+    
+    // Load and display questions
+    setTimeout(() => {
+        displayTrendingQuestions();
+    }, 1000);
+    
+    function displayTrendingQuestions() {
+        let html = '<div class="questions-grid">';
+        
+        trendingQuestions.forEach((q, index) => {
+            html += `
+                <div class="question-card" onclick="loadAnswer(${q.id})">
+                    <div class="question-number">${index + 1}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="question-preview">${q.preview}</div>
+                    <div class="question-meta">
+                        <div class="question-category">
+                            <i class="fas fa-tag"></i>
+                            <span class="category-badge">${q.category}</span>
+                        </div>
+                        <div class="view-count">
+                            <i class="fas fa-eye"></i>
+                            <span>${q.views.toLocaleString()} مشاهدة</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        questionsContainer.innerHTML = html;
+    }
+    
+    // Load answer for specific question
+    window.loadAnswer = function(questionId) {
+        const question = trendingQuestions.find(q => q.id === questionId);
+        if (!question) return;
+        
+        // Show loading in modal
+        document.getElementById('modal-question').textContent = question.question;
+        document.getElementById('modal-answer').innerHTML = '<div class="spinner"></div> جاري تحميل الإجابة...';
+        document.getElementById('modal-source').textContent = '';
+        
+        showModal();
+        
+        // Fetch full answer from backend
+        fetch(`/api/trend-questions?q=${questionId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    const answer = data[0];
+                    currentQuestion = answer;
+                    
+                    document.getElementById('modal-question').textContent = answer.question;
+                    // Format the answer with proper HTML rendering
+                    const formattedAnswer = formatAnswer(answer.answer);
+                    document.getElementById('modal-answer').innerHTML = formattedAnswer;
+                    document.getElementById('modal-source').textContent = answer.source;
+                } else {
+                    document.getElementById('modal-answer').innerHTML = '<div class="alert alert-danger">عذراً، لم يتم العثور على الإجابة</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading answer:', error);
+                document.getElementById('modal-answer').innerHTML = '<div class="alert alert-danger">حدث خطأ أثناء تحميل الإجابة</div>';
+            });
+    };
+    
+    // Modal functions
+    window.showModal = function() {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    };
+    
+    window.closeModal = function() {
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+    };
+    
+    // Add to favorites
+    window.addCurrentToFavorites = function() {
+        if (!currentQuestion) return;
+        
+        fetch('/api/favorites', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                question: currentQuestion.question,
+                answer: currentQuestion.answer,
+                source: currentQuestion.source
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                showAlert('تم إضافة السؤال إلى المفضلة بنجاح', 'success');
+            } else {
+                showAlert(data.error || 'فشل في إضافة السؤال إلى المفضلة', 'danger');
+            }
+        })
+        .catch(error => {
+            showAlert('يجب تسجيل الدخول لحفظ المفضلة', 'warning');
+        });
+    };
+    
+    // Share answer
+    window.shareAnswer = function() {
+        if (!currentQuestion) return;
+        
+        const shareText = `${currentQuestion.question}\n\n${currentQuestion.answer}\n\nالمصدر: ${currentQuestion.source}`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: currentQuestion.question,
+                text: shareText
+            });
+        } else {
+            // Fallback - copy to clipboard
+            navigator.clipboard.writeText(shareText).then(() => {
+                showAlert('تم نسخ السؤال والإجابة', 'success');
+            }).catch(() => {
+                showAlert('فشل في نسخ النص', 'danger');
+            });
+        }
+    };
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('show')) {
+            closeModal();
+        }
+    });
+    
+    // Format answer function for better display
+    function formatAnswer(text) {
+        if (!text) return '';
+        
+        let formatted = text;
+        
+        // Step 1: Clean any existing HTML tags that shouldn't be there
+        formatted = formatted.replace(/"section-header">/g, '');
+        formatted = formatted.replace(/<[^>]*>/g, '');
+        
+        // Step 2: Handle section headers - look for numbered headers
+        formatted = formatted.replace(/^(\d+\.)\s*([^\n]+)/gm, function(match, number, title) {
+            // Check if this looks like a section header (title-like)
+            if (title.length < 100 && !title.includes('قال') && !title.includes('صلى الله عليه وسلم')) {
+                return `<div class="section-header">${number} ${title}</div>`;
+            } else {
+                return `<div class="numbered-item"><span class="item-number">${number}</span> ${title}</div>`;
+            }
+        });
+        
+        // Step 3: Handle bold text **text** (but avoid double processing)
+        formatted = formatted.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+        
+        // Step 4: Handle bullet points with dash
+        formatted = formatted.replace(/^-\s*([^\n]+)/gm, '<div class="bullet-point">$1</div>');
+        
+        // Step 5: Handle Quranic verses or quotes in Arabic quotes
+        formatted = formatted.replace(/"([^"]+)"/g, '<span class="highlight-verse">"$1"</span>');
+        
+        // Step 6: Handle Hadith quotes (look for صلى الله عليه وسلم)
+        formatted = formatted.replace(/(قال[^:]*صلى الله عليه وسلم[^:]*:?)\s*"([^"]+)"/g, 
+            '<div class="hadith-quote"><strong>$1</strong><br><span class="highlight-verse">"$2"</span></div>');
+        
+        // Step 7: Split into paragraphs and process
+        const lines = formatted.split('\n').filter(line => line.trim());
+        let finalFormatted = '';
+        let currentParagraph = '';
+        
+        for (let line of lines) {
+            line = line.trim();
+            
+            // If line already has HTML structure, add it directly
+            if (line.includes('<div class="section-header">') || 
+                line.includes('<div class="numbered-item">') ||
+                line.includes('<div class="bullet-point">') ||
+                line.includes('<div class="hadith-quote">')) {
+                
+                // Add any pending paragraph
+                if (currentParagraph) {
+                    finalFormatted += `<p>${currentParagraph}</p>`;
+                    currentParagraph = '';
+                }
+                
+                finalFormatted += line;
+            } else if (line) {
+                // Add to current paragraph
+                if (currentParagraph) {
+                    currentParagraph += '<br>' + line;
+                } else {
+                    currentParagraph = line;
+                }
+            }
+        }
+        
+        // Add final paragraph if exists
+        if (currentParagraph) {
+            finalFormatted += `<p>${currentParagraph}</p>`;
+        }
+        
+        // Step 8: Final cleanup
+        finalFormatted = finalFormatted
+            .replace(/\s+/g, ' ') // Normalize spaces
+            .replace(/<br>\s*<br>/g, '<br>') // Remove double breaks
+            .trim();
+        
+        return finalFormatted || '<p>لا توجد إجابة متاحة.</p>';
+    }
+});
+</script>
+{% endblock %}

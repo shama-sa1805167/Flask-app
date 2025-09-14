@@ -1,0 +1,53 @@
+/* Reem Kufi Font Fallback */
+/* This file provides fallback styling when the actual font file is not available */
+
+@import url('https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&display=swap');
+
+/* Fallback font-face definition */
+@font-face {
+  font-family: 'ReemKufi';
+  font-weight: 100 900;
+  font-display: swap;
+  src: local('Reem Kufi'), local('ReemKufi-Regular'),
+       url('https://fonts.gstatic.com/s/reemkufi/v20/2sDcZGJLip7W2J7v7wQDZH1NpG4nt20nQRBrKQ.woff2') format('woff2');
+}
+
+/* Apply the font to Arabic text elements */
+body[dir="rtl"], 
+.arabic-text,
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'ReemKufi', 'Reem Kufi', 'Amiri', 'Times New Roman', serif;
+}
+
+/* Enhanced Arabic text styling */
+.main-title {
+  font-family: 'ReemKufi', 'Reem Kufi', 'Amiri', serif;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.search-input::placeholder {
+  font-family: 'ReemKufi', 'Reem Kufi', 'Amiri', serif;
+}
+
+/* Improve text rendering for Arabic */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Arabic text direction and alignment improvements */
+[dir="rtl"] {
+  text-align: right;
+}
+
+[dir="rtl"] .search-container {
+  direction: rtl;
+}
+
+[dir="rtl"] input[type="text"] {
+  text-align: right;
+  padding-right: 15px;
+  padding-left: 10px;
+}

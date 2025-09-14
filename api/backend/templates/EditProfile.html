@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل الملف الشخصي - يقين{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-profile-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .edit-profile-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        border-top: 5px solid var(--primary-color);
+    }
+
+    .edit-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 2.5rem;
+    }
+
+    .edit-profile-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        border-right: 5px solid var(--primary-color);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-color);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid #E0E0E0;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-family: inherit;
+        transition: var(--transition);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+    }
+
+    .save-btn {
+        width: 100%;
+        padding: 1rem;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        margin-bottom: 1rem;
+    }
+
+    .save-btn:hover {
+        background: var(--secondary-color);
+        transform: translateY(-2px);
+    }
+
+    .save-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .back-link {
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .back-link a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .back-link a:hover {
+        text-decoration: underline;
+    }
+
+    .error-message, .success-message {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .error-message {
+        background: #FFEBEE;
+        color: #C62828;
+        border-right: 4px solid #C62828;
+    }
+
+    .success-message {
+        background: #E8F5E8;
+        color: var(--primary-color);
+        border-right: 4px solid var(--primary-color);
+    }
+
+    .auth-required {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-profile-container">
+    <div class="edit-profile-header">
+        <div class="edit-icon">
+            <i class="fas fa-user-edit"></i>
+        </div>
+        <h1>تعديل الملف الشخصي</h1>
+        <p>قم بتحديث معلوماتك الشخصية</p>
+    </div>
+
+    <!-- Authentication Required -->
+    <div id="auth-required" class="auth-required" style="display: none;">
+        <div style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h2>يجب تسجيل الدخول</h2>
+        <p style="margin: 1rem 0 2rem;">لتعديل ملفك الشخصي، يجب عليك تسجيل الدخول أولاً</p>
+        <a href="{{ url_for('login_page') }}" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+        </a>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="loading-state">
+        <div class="spinner"></div>
+        <p>جاري تحميل بيانات الملف الشخصي...</p>
+    </div>
+
+    <!-- Edit Form -->
+    <div id="edit-form-container" style="display: none;">
+        <div class="edit-profile-card">
+            <div id="message-container"></div>
+
+            <form id="edit-profile-form">
+                <div class="form-group">
+                    <label class="form-label" for="current-username">الاسم الحالي</label>
+                    <input 
+                        type="text" 
+                        id="current-username" 
+                        class="form-control" 
+                        readonly
+                        style="background-color: #f8f9fa; color: #666;"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="new-username">الاسم الجديد</label>
+                    <input 
+                        type="text" 
+                        id="new-username" 
+                        name="username"
+                        class="form-control" 
+                        placeholder="أدخل اسماً جديداً"
+                        required
+                        minlength="2"
+                    >
+                    <small style="color: #666; font-size: 0.8rem;">يجب أن يكون الاسم على الأقل حرفين</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="current-email">البريد الإلكتروني</label>
+                    <input 
+                        type="email" 
+                        id="current-email" 
+                        class="form-control" 
+                        readonly
+                        style="background-color: #f8f9fa; color: #666;"
+                    >
+                    <small style="color: #666; font-size: 0.8rem;">لا يمكن تغيير البريد الإلكتروني</small>
+                </div>
+
+                <button type="submit" class="save-btn" id="save-btn">
+                    <i class="fas fa-save"></i>
+                    حفظ التغييرات
+                </button>
+            </form>
+
+            <div class="back-link">
+                <a href="{{ url_for('profile') }}">
+                    <i class="fas fa-arrow-right"></i> العودة للملف الشخصي
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const authRequired = document.getElementById('auth-required');
+    const loadingState = document.getElementById('loading-state');
+    const editFormContainer = document.getElementById('edit-form-container');
+    const editProfileForm = document.getElementById('edit-profile-form');
+    const saveBtn = document.getElementById('save-btn');
+    const messageContainer = document.getElementById('message-container');
+    
+    // Check authentication and load current data
+    checkAuthAndLoadData();
+    
+    // Form submission
+    editProfileForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const newUsername = document.getElementById('new-username').value.trim();
+        
+        // Clear previous messages
+        messageContainer.innerHTML = '';
+        
+        // Validation
+        if (!newUsername || newUsername.length < 2) {
+            showError('يجب أن يكون الاسم الجديد على الأقل حرفين');
+            return;
+        }
+        
+        // Show loading state
+        saveBtn.innerHTML = '<div class="spinner"></div> جاري حفظ التغييرات...';
+        saveBtn.disabled = true;
+        
+        try {
+            const response = await fetch('/update-profile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username: newUsername })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showSuccess('تم تحديث الملف الشخصي بنجاح!');
+                // Update the current username display
+                document.getElementById('current-username').value = newUsername;
+                // Clear the new username field
+                document.getElementById('new-username').value = '';
+                
+                // Redirect after a delay
+                setTimeout(() => {
+                    window.location.href = '/Profile.html';
+                }, 2000);
+            } else {
+                showError(data.error || 'فشل في تحديث الملف الشخصي');
+            }
+        } catch (error) {
+            console.error('Update profile error:', error);
+            showError('حدث خطأ في الاتصال');
+        } finally {
+            // Reset button state
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> حفظ التغييرات';
+            saveBtn.disabled = false;
+        }
+    });
+    
+    function checkAuthAndLoadData() {
+        fetch('/session-check')
+            .then(response => response.json())
+            .then(data => {
+                if (data.authenticated) {
+                    loadCurrentData(data.user);
+                } else {
+                    showAuthRequired();
+                }
+            })
+            .catch(() => {
+                showAuthRequired();
+            });
+    }
+    
+    function showAuthRequired() {
+        loadingState.style.display = 'none';
+        authRequired.style.display = 'block';
+    }
+    
+    function loadCurrentData(user) {
+        // Set current user data
+        document.getElementById('current-username').value = user.username;
+        document.getElementById('current-email').value = user.email;
+        
+        loadingState.style.display = 'none';
+        editFormContainer.style.display = 'block';
+    }
+    
+    function showError(message) {
+        messageContainer.innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                ${message}
+            </div>
+        `;
+    }
+    
+    function showSuccess(message) {
+        messageContainer.innerHTML = `
+            <div class="success-message">
+                <i class="fas fa-check-circle"></i>
+                ${message}
+            </div>
+        `;
+    }
+});
+</script>
+{% endblock %}

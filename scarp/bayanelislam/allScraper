@@ -1,0 +1,125 @@
+import json
+import time
+from selenium import webdriver
+from selenium.webdriver.firefox.service import Service
+from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.common.by import By
+
+# Setup headless Firefox browser
+options = Options()
+options.add_argument("--headless")
+service = Service()
+driver = webdriver.Firefox(service=service, options=options)
+
+# Load questions from Questions.json
+with open("scarp/bayanelislam/Questions.json", "r", encoding="utf-8") as f:
+    all_questions = json.load(f)
+
+qa_data = []
+failed_links = []
+visited_urls = set()
+doc_counter = 1
+
+print(f"🔎 Total questions to process: {len(all_questions)}\n")
+
+for i, q in enumerate(all_questions, start=1):
+    url = q.get("url")
+    text = q.get("text", "")
+
+    if text == "الصفحة الرئيسية" or not url or url in visited_urls:
+        print(f"⏭️ Skipping invalid or duplicate link: {text}")
+        continue
+
+    try:
+        print(f"📘 [{i}] Processing: {text}")
+        driver.get(url)
+        time.sleep(3)
+
+        # Extract main question
+        question_elements = driver.find_elements(By.CSS_SELECTOR, "span[style*='Traditional Arabic']")
+        if not question_elements:
+            raise Exception("No main question found on page.")
+
+        main_question = question_elements[0].text.strip()
+
+        # Extract all <p> tags for answer parsing
+        paragraphs = driver.find_elements(By.CSS_SELECTOR, "p")
+
+        detailed_answer = ""
+        summary_answer = ""
+
+        in_summary = False
+        in_detail = False
+        detail_done = False
+
+        summary_buffer = []
+        detail_buffer = []
+
+        for p in paragraphs:
+            content = p.text.strip()
+
+            # Start capturing summary
+            if "وجها إبطال الشبهة:" in content:
+                in_summary = True
+                continue
+
+            # End of summary/start of detail
+            if "التفصيل:" in content:
+                in_summary = False
+                in_detail = True
+                continue
+
+            # End capturing detail if <hr> is found inside this <p>
+            if in_detail:
+                try:
+                    if p.find_element(By.XPATH, ".//hr"):
+                        detail_done = True
+                        break
+                except:
+                    pass
+
+            if in_summary:
+                summary_buffer.append(content)
+
+            if in_detail:
+                detail_buffer.append(content)
+
+        summary_answer = "\n".join(summary_buffer).strip()
+        detailed_answer = "\n".join(detail_buffer).strip()
+
+        qa_data.append({
+            "docno": str(doc_counter),
+            "main question": main_question,
+            "similar question": "",
+            "question": "",
+            "answer detailed": detailed_answer,
+            "answer summary": summary_answer,
+            "final answer": "",
+            "URL": url
+        })
+
+        visited_urls.add(url)
+        doc_counter += 1
+        print(f"✅ Saved question from: {text}\n")
+
+    except Exception as e:
+        print(f"❌ Error: {text} ({url}) — {e}")
+        failed_links.append({
+            "text": text,
+            "url": url,
+            "error": str(e)
+        })
+
+# Save extracted Q&A data
+with open("scarp/bayanelislam/data_bayanelislam.json", "w", encoding="utf-8") as f:
+    json.dump(qa_data, f, ensure_ascii=False, indent=4)
+
+# Save failed links
+with open("scarp/bayanelislam/failed_questions.json", "w", encoding="utf-8") as f:
+    json.dump(failed_links, f, ensure_ascii=False, indent=4)
+
+print(f"\n✅ Scraping finished.")
+print(f"📄 Questions saved: {len(qa_data)}")
+print(f"❌ Failed/skipped: {len(failed_links)}")
+
+driver.quit()

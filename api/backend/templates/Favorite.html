@@ -1,0 +1,676 @@
+{% extends "base.html" %}
+
+{% block title %}المفضلة - يقين{% endblock %}
+
+{% block extra_css %}
+<style>
+    .favorites-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .favorites-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        border-top: 5px solid var(--accent-color);
+    }
+
+    .favorites-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--accent-color), var(--warning-color));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        color: white;
+        font-size: 2.5rem;
+        animation: heartbeat 1.5s infinite;
+    }
+
+    @keyframes heartbeat {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .favorites-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .favorites-subtitle {
+        font-size: 1.2rem;
+        color: #666;
+        font-weight: 400;
+    }
+
+    .favorites-toolbar {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem 2rem;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .favorites-stats {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+
+    .stat-number {
+        background: var(--light-color);
+        color: var(--primary-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .favorites-filters {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .filter-select {
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--light-color);
+        border-radius: 25px;
+        background: white;
+        color: var(--dark-color);
+        font-family: inherit;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+    }
+
+    .search-favorites {
+        flex: 1;
+        max-width: 300px;
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--light-color);
+        border-radius: 25px;
+        font-family: inherit;
+        transition: var(--transition);
+    }
+
+    .search-favorites:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+    }
+
+    .favorites-list {
+        display: grid;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .favorite-item {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        transition: var(--transition);
+        border-right: 5px solid var(--accent-color);
+        position: relative;
+    }
+
+    .favorite-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    .favorite-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .favorite-question {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+        flex: 1;
+        margin-left: 1rem;
+    }
+
+    .favorite-date {
+        background: var(--light-color);
+        color: var(--primary-color);
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .favorite-answer {
+        color: var(--dark-color);
+        line-height: 1.7;
+        margin-bottom: 1rem;
+    }
+
+    .favorite-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--light-color);
+    }
+
+    .favorite-source {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .favorite-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        padding: 0.4rem 0.8rem;
+        border: none;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .btn-remove {
+        background: var(--danger-color);
+        color: white;
+    }
+
+    .btn-share {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+    .btn-copy {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        color: #ccc;
+        margin-bottom: 1rem;
+    }
+
+    .empty-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-subtitle {
+        color: #666;
+        margin-bottom: 2rem;
+    }
+
+    .loading-state {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+
+    .favorites-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        padding: 2rem 0;
+    }
+
+    .bulk-actions {
+        background: white;
+        border-radius: 15px;
+        padding: 1rem 2rem;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+        display: none;
+    }
+
+    .bulk-actions.show {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .selected-count {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .favorites-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .favorites-filters {
+            flex-direction: column;
+        }
+        
+        .search-favorites {
+            max-width: none;
+        }
+        
+        .favorite-header {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .favorite-question {
+            margin-left: 0;
+        }
+        
+        .favorites-stats {
+            flex-direction: column;
+            gap: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="favorites-container">
+    <div class="favorites-header">
+        <div class="favorites-icon">
+            <i class="fas fa-heart"></i>
+        </div>
+        <h1 class="favorites-title">المفضلة</h1>
+        <p class="favorites-subtitle">الأسئلة والأجوبة المحفوظة لديك</p>
+    </div>
+
+    <!-- Authentication Check -->
+    <div id="auth-required" class="empty-state" style="display: none;">
+        <div class="empty-icon">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h2 class="empty-title">يجب تسجيل الدخول</h2>
+        <p class="empty-subtitle">لعرض مفضلتك، يجب عليك تسجيل الدخول أولاً</p>
+        <a href="{{ url_for('login_page') }}" class="btn btn-primary">
+            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+        </a>
+    </div>
+
+    <!-- Toolbar -->
+    <div id="favorites-toolbar" class="favorites-toolbar" style="display: none;">
+        <div class="favorites-stats">
+            <div class="stat-item">
+                <i class="fas fa-heart"></i>
+                <span>إجمالي:</span>
+                <span class="stat-number" id="total-count">0</span>
+            </div>
+        </div>
+        <div class="favorites-filters">
+            <input 
+                type="text" 
+                class="search-favorites" 
+                id="search-input"
+                placeholder="ابحث في مفضلتك..."
+            >
+            <select class="filter-select" id="date-filter">
+                <option value="all">كل التواريخ</option>
+                <option value="today">اليوم</option>
+                <option value="week">هذا الأسبوع</option>
+                <option value="month">هذا الشهر</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Content Area -->
+    <div id="loading-state" class="loading-state">
+        <div class="spinner"></div>
+        <p>جاري تحميل مفضلتك...</p>
+    </div>
+
+    <div id="favorites-list" class="favorites-list"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state" style="display: none;">
+        <div class="empty-icon">
+            <i class="fas fa-heart-broken"></i>
+        </div>
+        <h2 class="empty-title">لا توجد مفضلة حالياً</h2>
+        <p class="empty-subtitle">ابدأ بإضافة أسئلة وأجوبة مهمة إلى مفضلتك</p>
+        <a href="{{ url_for('home') }}" class="btn btn-primary">
+            <i class="fas fa-search"></i> ابدأ البحث
+        </a>
+    </div>
+
+    <!-- Actions -->
+    <div id="favorites-actions" class="favorites-actions" style="display: none;">
+        <button class="btn btn-warning" onclick="exportFavorites()">
+            <i class="fas fa-download"></i> تصدير المفضلة
+        </button>
+        <button class="btn btn-danger" onclick="clearAllFavorites()">
+            <i class="fas fa-trash"></i> مسح الكل
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const authRequired = document.getElementById('auth-required');
+    const toolbar = document.getElementById('favorites-toolbar');
+    const loadingState = document.getElementById('loading-state');
+    const favoritesList = document.getElementById('favorites-list');
+    const emptyState = document.getElementById('empty-state');
+    const actionsSection = document.getElementById('favorites-actions');
+    const searchInput = document.getElementById('search-input');
+    const dateFilter = document.getElementById('date-filter');
+    const totalCount = document.getElementById('total-count');
+    
+    let allFavorites = [];
+    let filteredFavorites = [];
+    
+    // Check authentication and load favorites
+    checkAuthAndLoadFavorites();
+    
+    // Search functionality
+    searchInput.addEventListener('input', function() {
+        filterAndDisplayFavorites();
+    });
+    
+    // Date filter functionality
+    dateFilter.addEventListener('change', function() {
+        filterAndDisplayFavorites();
+    });
+    
+    function checkAuthAndLoadFavorites() {
+        fetch('/session-check')
+            .then(response => response.json())
+            .then(data => {
+                if (data.authenticated) {
+                    loadFavorites();
+                } else {
+                    showAuthRequired();
+                }
+            })
+            .catch(() => {
+                showAuthRequired();
+            });
+    }
+    
+    function showAuthRequired() {
+        loadingState.style.display = 'none';
+        authRequired.style.display = 'block';
+    }
+    
+    function loadFavorites() {
+        fetch('/api/favorites')
+            .then(response => response.json())
+            .then(data => {
+                allFavorites = data;
+                loadingState.style.display = 'none';
+                
+                if (data.length === 0) {
+                    showEmptyState();
+                } else {
+                    showFavorites();
+                    filterAndDisplayFavorites();
+                }
+            })
+            .catch(error => {
+                console.error('Error loading favorites:', error);
+                loadingState.style.display = 'none';
+                showAlert('حدث خطأ في تحميل المفضلة', 'danger');
+                showEmptyState();
+            });
+    }
+    
+    function showEmptyState() {
+        toolbar.style.display = 'none';
+        favoritesList.innerHTML = '';
+        emptyState.style.display = 'block';
+        actionsSection.style.display = 'none';
+    }
+    
+    function showFavorites() {
+        toolbar.style.display = 'flex';
+        emptyState.style.display = 'none';
+        actionsSection.style.display = 'flex';
+        totalCount.textContent = allFavorites.length;
+    }
+    
+    function filterAndDisplayFavorites() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const dateFilterValue = dateFilter.value;
+        
+        filteredFavorites = allFavorites.filter(favorite => {
+            // Search filter
+            const matchesSearch = favorite.question.toLowerCase().includes(searchTerm) ||
+                                favorite.answer.toLowerCase().includes(searchTerm);
+            
+            // Date filter
+            const favoriteDate = new Date(favorite.added_at);
+            const now = new Date();
+            let matchesDate = true;
+            
+            if (dateFilterValue === 'today') {
+                matchesDate = favoriteDate.toDateString() === now.toDateString();
+            } else if (dateFilterValue === 'week') {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                matchesDate = favoriteDate >= weekAgo;
+            } else if (dateFilterValue === 'month') {
+                const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                matchesDate = favoriteDate >= monthAgo;
+            }
+            
+            return matchesSearch && matchesDate;
+        });
+        
+        displayFavorites(filteredFavorites);
+    }
+    
+    function displayFavorites(favorites) {
+        if (favorites.length === 0) {
+            favoritesList.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-search"></i></div>
+                    <h2 class="empty-title">لا توجد نتائج</h2>
+                    <p class="empty-subtitle">جرب تغيير معايير البحث</p>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = '';
+        favorites.forEach(favorite => {
+            const date = new Date(favorite.added_at).toLocaleDateString('ar-SA', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Truncate long answers
+            const shortAnswer = favorite.answer.length > 200 ? 
+                favorite.answer.substring(0, 200) + '...' : favorite.answer;
+                
+            html += `
+                <div class="favorite-item">
+                    <div class="favorite-header">
+                        <div class="favorite-question">${favorite.question}</div>
+                        <div class="favorite-date">${date}</div>
+                    </div>
+                    <div class="favorite-answer">${shortAnswer}</div>
+                    <div class="favorite-meta">
+                        <div class="favorite-source">
+                            <i class="fas fa-external-link-alt"></i>
+                            <span>المصدر: ${favorite.source || 'غير محدد'}</span>
+                        </div>
+                        <div class="favorite-actions">
+                            <button class="action-btn btn-copy" onclick="copyToClipboard('${favorite.question.replace(/'/g, "\\'").replace(/"/g, '\\"')}', '${favorite.answer.replace(/'/g, "\\'").replace(/"/g, '\\"')}')">
+                                <i class="fas fa-copy"></i> نسخ
+                            </button>
+                            <button class="action-btn btn-share" onclick="shareFavorite('${favorite.question.replace(/'/g, "\\'").replace(/"/g, '\\"')}', '${favorite.answer.replace(/'/g, "\\'").replace(/"/g, '\\"')}')">
+                                <i class="fas fa-share"></i> مشاركة
+                            </button>
+                            <button class="action-btn btn-remove" onclick="removeFavorite('${favorite.question.replace(/'/g, "\\'").replace(/"/g, '\\"')}')">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        favoritesList.innerHTML = html;
+    }
+    
+    // Global functions for button actions
+    window.removeFavorite = function(question) {
+        if (!confirm('هل أنت متأكد من حذف هذا العنصر من المفضلة؟')) return;
+        
+        fetch('/api/favorites', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ question: question })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                showAlert('تم حذف العنصر من المفضلة', 'success');
+                loadFavorites(); // Reload favorites
+            } else {
+                showAlert(data.error || 'فشل في حذف العنصر', 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error removing favorite:', error);
+            showAlert('حدث خطأ أثناء حذف العنصر', 'danger');
+        });
+    };
+    
+    window.copyToClipboard = function(question, answer) {
+        const text = `${question}\n\n${answer}`;
+        navigator.clipboard.writeText(text).then(() => {
+            showAlert('تم نسخ النص بنجاح', 'success');
+        }).catch(() => {
+            showAlert('فشل في نسخ النص', 'danger');
+        });
+    };
+    
+    window.shareFavorite = function(question, answer) {
+        const shareText = `${question}\n\n${answer}\n\nمن موقع يقين`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: question,
+                text: shareText
+            });
+        } else {
+            copyToClipboard(question, answer);
+        }
+    };
+    
+    window.exportFavorites = function() {
+        if (allFavorites.length === 0) {
+            showAlert('لا توجد مفضلة لتصديرها', 'warning');
+            return;
+        }
+        
+        let exportText = 'مفضلتي في يقين\n';
+        exportText += '='.repeat(50) + '\n\n';
+        
+        allFavorites.forEach((favorite, index) => {
+            exportText += `${index + 1}. ${favorite.question}\n`;
+            exportText += `الإجابة: ${favorite.answer}\n`;
+            exportText += `المصدر: ${favorite.source || 'غير محدد'}\n`;
+            exportText += `التاريخ: ${new Date(favorite.added_at).toLocaleDateString('ar-SA')}\n`;
+            exportText += '-'.repeat(50) + '\n\n';
+        });
+        
+        const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'مفضلتي-يقين.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+        
+        showAlert('تم تصدير مفضلتك بنجاح', 'success');
+    };
+    
+    window.clearAllFavorites = function() {
+        if (!confirm('هل أنت متأكد من حذف جميع المفضلة؟ هذه العملية لا يمكن التراجع عنها!')) return;
+        
+        const deletePromises = allFavorites.map(favorite => 
+            fetch('/api/favorites', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question: favorite.question })
+            })
+        );
+        
+        Promise.all(deletePromises)
+            .then(() => {
+                showAlert('تم حذف جميع المفضلة بنجاح', 'success');
+                loadFavorites(); // Reload to show empty state
+            })
+            .catch(error => {
+                console.error('Error clearing favorites:', error);
+                showAlert('حدث خطأ أثناء حذف المفضلة', 'danger');
+            });
+    };
+});
+</script>
+{% endblock %}
